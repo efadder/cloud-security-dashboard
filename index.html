@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud posture | João Melo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#142e44;font:15px/1.5 system-ui}
+main{max-width:1130px;margin:auto;padding:32px 4%}header{background:#102941;color:white}
+header div{max-width:1130px;margin:auto;padding:36px 4%}
+small{color:#84e3d4;text-transform:uppercase;font-weight:700;letter-spacing:.16em}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;margin:8px 0}
+p{margin:6px 0}header p{color:#c8d6e4}
+form,section,.bars{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #afc0ce;border-radius:6px;padding:8px 14px}
+button,summary{cursor:pointer}button{background:#11695f;color:white;border-color:#11695f}
+select{display:block;width:100%;margin-top:4px}label{flex:1;min-width:140px;font-size:14px}
+section{margin:24px 0}article,.panel{background:white;border:1px solid #dce6ef;border-radius:12px;padding:20px}
+article{flex:1;min-width:140px}strong{display:block;font-size:34px;line-height:1.4}
+article:nth-child(2) strong{color:#a73333}.panel{margin-bottom:20px;overflow:auto}
+.bars div{flex:1;min-width:105px}progress{width:100%;display:block;accent-color:#16746e}
+h2{font-size:18px;margin:0 0 14px}table{width:100%;text-align:left;border-collapse:collapse;min-width:620px}
+th,td{padding:12px 8px;border-bottom:1px solid #e1eaf0;vertical-align:top}th{font-size:13px;color:#536779}
+summary{font-weight:600;color:#115d70}td p{max-width:300px;font-size:14px}
+.Critical{color:#a32339}.High{color:#96420a}.Medium{color:#375f89}.Low{color:#166a57}
+</style>
+<header><div><small>Security operations &nbsp; / &nbsp; simulated data</small>
+<h1>Cloud posture</h1><p>Prioritize findings and review the evidence with each service owner.</p></div></header>
+<main>
+<form id="filters"><button type="reset">Reset</button></form>
+<section aria-live="polite">
+<article>Findings<strong></strong></article><article>Critical + high<strong></strong></article>
+<article>Oldest open<strong></strong></article></section>
+<div class="panel"><h2>Severity distribution</h2><div class="bars"></div></div>
+<div class="panel"><h2>Review queue</h2>
+<table aria-label="Findings"><thead><tr><th>Severity</th><th>Finding · expand for evidence</th><th>Service</th><th>Team</th><th>Status</th></tr></thead>
+<tbody></tbody></table><p id="empty" hidden>No findings match. Try changing a filter.</p></div>
+<footer>João Melo · Cloud security review · Fictional training data</footer></main>
+<script src="model.js"></script>
+<script>
+const form = document.querySelector("form");
+const levels = ["Critical","High","Medium","Low"];
+function element(tag,text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  return el;
+}
+for (const key of ["service","severity","team","status"]) {
+  const label = element("label", key[0].toUpperCase()+key.slice(1));
+  const menu = document.createElement("select");
+  menu.name = key;
+  menu.add(new Option("All",""));
+  for (const value of new Set(records.map(row=>row[key]))) {
+    const active = key==="status" && value==="Open";
+    menu.add(new Option(value,value,active,active));
+  }
+  label.append(menu);
+  form.insertBefore(label,form.querySelector("button"));
+}
+function render() {
+  const rows = select(records,Object.fromEntries(new FormData(form)));
+  const totals = summary(rows);
+  document.querySelectorAll("strong").forEach((node,i)=>node.textContent=totals[i]);
+  const bars = document.querySelector(".bars");
+  bars.replaceChildren();
+  for (const level of levels) {
+    const n = rows.filter(r=>r.severity===level).length;
+    const box = element("div",level+" · "+n);
+    const bar = document.createElement("progress");
+    bar.max = rows.length || 1;
+    bar.value = n;
+    bar.setAttribute("aria-label",level);
+    box.append(bar);
+    bars.append(box);
+  }
+  const body = document.querySelector("tbody");
+  body.replaceChildren();
+  document.querySelector("#empty").hidden = rows.length > 0;
+  rows.sort((a,b)=>levels.indexOf(a.severity)-levels.indexOf(b.severity)||b.age-a.age);
+  for (const r of rows) {
+    const tr=body.insertRow();
+    const badge=element("b",r.severity);
+    badge.className=r.severity;
+    tr.insertCell().append(badge);
+    const detail=document.createElement("details");
+    detail.append(element("summary",r.id+" · "+r.title),element("p",r.evidence),element("p","Next: "+r.action));
+    tr.insertCell().append(detail);
+    for (const value of [r.service,r.team,r.status]) tr.insertCell().textContent=value;
+  }
+}
+form.onchange=render;
+form.onreset=()=>queueMicrotask(render);
+render();
+</script></html>
