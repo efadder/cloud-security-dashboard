@@ -1,0 +1,118 @@
+{
+  "project": "Cybersecurity Executive Simulator",
+  "input_sha256": "182cedfc22a2959aa330b88f4e84a8194b7fe04140a97c114434ffbb0666f3e6",
+  "decisions": [
+    {
+      "status": "clear",
+      "subject": "Access reviews + Recovery drills",
+      "evidence": "Expected total USD 179,000",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 90000,
+        "expected_loss": 89000.0,
+        "total": 179000.0,
+        "net_reduction": 33000.0,
+        "probability_over_limit": 0.1567
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "Access reviews + Quality checks",
+      "evidence": "Expected total USD 189,020",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 71000,
+        "expected_loss": 118020.0,
+        "total": 189020.0,
+        "net_reduction": 22980.0,
+        "probability_over_limit": 0.268943
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "Access reviews",
+      "evidence": "Expected total USD 191,800",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 50000,
+        "expected_loss": 141800.0,
+        "total": 191800.0,
+        "net_reduction": 20200.0,
+        "probability_over_limit": 0.29725
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "Recovery drills + Quality checks",
+      "evidence": "Expected total USD 196,600",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 61000,
+        "expected_loss": 135600.0,
+        "total": 196600.0,
+        "net_reduction": 15400.0,
+        "probability_over_limit": 0.23742
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "Recovery drills",
+      "evidence": "Expected total USD 199,200",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 40000,
+        "expected_loss": 159200.0,
+        "total": 199200.0,
+        "net_reduction": 12800.0,
+        "probability_over_limit": 0.262
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "Quality checks",
+      "evidence": "Expected total USD 202,200",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 21000,
+        "expected_loss": 181200.0,
+        "total": 202200.0,
+        "net_reduction": 9800.0,
+        "probability_over_limit": 0.35055
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "Baseline",
+      "evidence": "Expected total USD 212,000",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 0,
+        "expected_loss": 212000.0,
+        "total": 212000.0,
+        "net_reduction": 0.0,
+        "probability_over_limit": 0.385
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "Access reviews + Recovery drills + Quality checks",
+      "evidence": "Expected total USD 183,420",
+      "action": "Stress-test the probabilities and dependency assumptions.",
+      "owner": "Risk committee",
+      "metrics": {
+        "investment": 111000,
+        "expected_loss": 72420.0,
+        "total": 183420.0,
+        "net_reduction": 28580.0,
+        "probability_over_limit": 0.141597
+      }
+    }
+  ]
+}

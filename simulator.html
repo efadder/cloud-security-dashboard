@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security investment lab • João Melo</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f4f2;color:#142e3b;font:16px/1.5 system-ui;margin:0}
+main{max-width:1180px;margin:auto;padding:4vw}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b8c9cb;padding-bottom:14px}
+small,th{font:600 12px/1.5 system-ui;text-transform:uppercase;letter-spacing:.1em;color:#436471}
+h1{font-size:clamp(28px,4vw,50px);margin:24px 0 4px;line-height:1.15;letter-spacing:-.045em}
+aside,article,section{padding:24px;background:white;border-radius:16px}
+.grid{display:grid;grid-template-columns:310px 1fr;gap:16px;margin:24px 0}aside{grid-row:span 2}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 24px}output{float:right;color:#00766b}input,select{width:100%;accent-color:#0a786c;margin:10px 0 0}
+button,select{background:white;color:#142e3b;border:1px solid #bacaca;font:inherit;padding:.55em .8em;border-radius:8px}button{cursor:pointer}
+article{background:#0e2c3e;color:white}article small{color:#85e0ca}h2{margin:8px 0 20px;letter-spacing:-.02em;font-size:23px}
+.metrics{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}.metrics b{display:block;font-size:26px;font-weight:550}
+section{min-width:0;overflow:auto}table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;min-width:530px}
+td,th{border-bottom:1px solid #dae2e1;padding:10px 6px}th:first-child,td:first-child{text-align:left}tbody tr:first-child{color:#006359;font-weight:700}
+.over{color:#627482;background:#f4f5f6}p{margin:8px 0;color:#49616c}details{padding:16px 0;overflow:auto}summary{font-weight:600;cursor:pointer}
+@media(max-width:820px){.grid{display:block}aside,article,section{margin:12px 0;padding:16px}}
+</style>
+<main><header><small>João Melo &nbsp; / &nbsp; Decision lab</small><button type="button" id="reset">Reset</button></header>
+<h1>Where should the next dollar go?</h1><p>Compare one year of fictional losses and control costs. All amounts are in USD.</p>
+<div class="grid"><aside><small>01 &nbsp; / &nbsp; Assumptions</small>
+<label>Annual budget <output id="bOut"></output><input type="range" min="0" max="120000" step="1000" id="budget" value="90000"></label>
+<label>Effectiveness <output id="eOut"></output><input type="range" min="0" max="100" id="effect" value="100"></label>
+<label>Loss limit <output id="lOut"></output><input type="range" min="50000" max="1000000" step="10000" id="limit" value="300000"></label>
+<label>Minimize<select id="objective"><option value="total">Expected total cost</option><option value="tail">Chance of exceeding limit</option></select></label>
+<p>Effectiveness scales the assumed reductions. A limit applies to losses before control costs.</p></aside>
+<article aria-live="polite"><small>02 &nbsp; / &nbsp; Best feasible option</small><h2 id="choice"></h2>
+<div class="metrics"><div><small>Expected cost</small><b id="total"></b></div><div><small>Net reduction</small><b id="saving"></b></div><div><small>Above limit</small><b id="tail"></b></div></div></article>
+<section><small>03 &nbsp; / &nbsp; Options by objective · shaded rows exceed budget</small>
+<table><thead><tr><th>Control mix</th><th>Spend</th><th>Total</th><th>Above limit</th></tr></thead><tbody id="results"></tbody></table></section></div>
+<details><summary>View model inputs and limitations</summary><p>Each independent event can occur at most once. Reductions compound multiplicatively. Total cost includes control spend and expected loss. Ties favor lower total cost. This illustration cannot predict actual losses.</p><pre id="inputs"></pre></details></main>
+<script>
+const sample={"budget":90000,"loss_limit":300000,"scenarios":[{"name":"Data exposure","probability":0.18,"loss":600000},{"name":"Service outage","probability":0.25,"loss":320000},{"name":"Reporting delay","probability":0.4,"loss":60000}],"controls":[{"name":"Access reviews","cost":50000,"reductions":[0.65,0,0]},{"name":"Recovery drills","cost":40000,"reductions":[0,0.6,0.2]},{"name":"Quality checks","cost":21000,"reductions":[0.1,0.1,0.5]}]};
+function solve(budget,effect,limit,objective) {
+  const rows=[];
+  for(let mask=0;mask<2**sample.controls.length;mask++){
+    const controls=sample.controls.filter((c,j)=>mask&(1<<j));
+    const spend=controls.reduce((n,c)=>n+c.cost,0);
+    let dist=[[0,1]];
+    sample.scenarios.forEach((s,j)=>{
+      const p=controls.reduce((n,c)=>n*(1-effect*c.reductions[j]/100),s.probability);
+      dist=dist.flatMap(([v,w])=>[[v,w*(1-p)],[v+s.loss,w*p]]);
+    });
+    const total=spend+dist.reduce((n,[v,w])=>n+v*w,0);
+    const tail=dist.reduce((n,[v,w])=>n+(v>limit?w:0),0);
+    rows.push({name:controls.map(c=>c.name).join(" + ")||"Baseline",spend,total,tail,over:spend>budget});
+  }
+  return rows.sort((a,b)=>a.over-b.over||a[objective]-b[objective]||a.total-b.total);
+}
+const byId=id=>document.getElementById(id);
+const money=v=>v.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+const pct=v=>(100*v).toFixed(1)+"%";
+function update(){
+  const [budget,effect,limit]=["budget","effect","limit"].map(k=>Number(byId(k).value));
+  const rows=solve(budget,effect,limit,byId("objective").value);
+  const best=rows[0], base=rows.find(r=>r.name==="Baseline");
+  const values={bOut:money(budget),eOut:effect+"%",lOut:money(limit),choice:best.name,
+    total:money(best.total),saving:money(base.total-best.total),tail:pct(best.tail)};
+  for(const [k,v] of Object.entries(values)) byId(k).textContent=v;
+  byId("results").replaceChildren();
+  for(const r of rows){
+    const tr=byId("results").insertRow();
+    if(r.over)tr.className="over";
+    for(const v of [r.name,money(r.spend),money(r.total),pct(r.tail)])tr.insertCell().textContent=v;
+  }
+}
+byId("inputs").textContent=JSON.stringify({scenarios:sample.scenarios,controls:sample.controls},null,2);
+document.querySelectorAll("input,select").forEach(el=>el.oninput=update);
+byId("reset").onclick=()=>{byId("budget").value=90000;byId("effect").value=100;
+  byId("limit").value=300000;byId("objective").value="total";update()};
+update();
+</script></html>
