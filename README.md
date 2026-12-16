@@ -23,4 +23,4 @@ The distribution bars use the selected count as their denominator. This is a wor
 The sample data and pure functions live in [model.js](model.js). Keep live exports private. The visible table is the accessible alternative to the distribution chart.
 
 ---
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder#projects)
+[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
