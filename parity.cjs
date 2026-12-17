@@ -13,3 +13,13 @@ results.forEach((r,i)=>{
 assert.equal(ctx.solve(0,100,300000,"tail")[0].name,"Baseline");
 assert.equal(ctx.solve(90000,0,300000,"total")[0].name,"Baseline");
 console.log("Two engines agree across eight portfolios. Budget and effectiveness bounds passed.");
+
+for (const [objective,effect,choice] of [
+  ["total",100,"Access reviews"],
+  ["tail",100,"Recovery drills + Quality checks"],
+  ["total",50,"Baseline"],
+  ["total",0,"Baseline"]
+]) {
+  assert.equal(ctx.solve(65000,effect,300000,objective)[0].name,choice);
+}
+console.log("All four sensitivity decisions match the documented experiment.");

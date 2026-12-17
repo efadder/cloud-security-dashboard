@@ -19,6 +19,10 @@ def evaluate(data):
         if (not valid(c["cost"], 1e12) or len(c["reductions"]) != len(scenarios)
                 or not all(valid(x, 1) for x in c["reductions"])):
             raise ValueError("One fractional reduction per scenario is required")
+    effect = data.get("effectiveness_pct", 100)
+    objective = data.get("objective", "total")
+    if not valid(effect, 100) or objective not in ("total", "tail"):
+        raise ValueError("Use effectiveness_pct in [0, 100] and objective total or tail")
     results = []
     baseline = sum(s["probability"] * s["loss"] for s in scenarios)
     for mask in range(1 << len(controls)):
@@ -26,17 +30,23 @@ def evaluate(data):
         cost = sum(c["cost"] for c in selected)
         distribution = [(0, 1)]
         for j, event in enumerate(scenarios):
-            p = event["probability"] * prod(1 - c["reductions"][j] for c in selected)
+            p = event["probability"] * prod(1 - effect * c["reductions"][j] / 100 for c in selected)
             distribution = [(amount + event["loss"] * hit, weight * (p if hit else 1-p))
                             for amount, weight in distribution for hit in (0, 1)]
         expected = sum(x*w for x, w in distribution)
         tail = sum(w for x, w in distribution if x > limit)
         total = expected + cost
-        state = "hold" if cost > budget else "review" if total > baseline else "clear"
+        state = "hold" if cost > budget else "review" if round(total, 2) > round(baseline, 2) else "clear"
         label = " + ".join(c["name"] for c in selected) or "Baseline"
-        results.append(decision(state, label, f"Expected total USD {total:,.0f}",
-                                "Stress-test the probabilities and dependency assumptions.",
-                                "Risk committee", investment=cost, expected_loss=round(expected,2),
-                                total=round(total,2), net_reduction=round(baseline-total,2),
-                                probability_over_limit=round(tail,6)))
-    return sorted(results, key=lambda r: (r["status"] == "hold", r["metrics"]["total"]))
+        # Rank on unrounded values. Budget takes precedence over either objective.
+        rank = (cost > budget, tail if objective == "tail" else total, total)
+        options = {}
+        if "effectiveness_pct" in data or "objective" in data:
+            options.update(effectiveness_pct=effect, objective=objective)
+        row = decision(state, label, f"Expected total USD {total:,.0f}",
+                       "Stress-test the probabilities and dependency assumptions.",
+                       "Risk committee", investment=cost, expected_loss=round(expected, 2),
+                       total=round(total, 2), net_reduction=round(baseline - total, 2),
+                       probability_over_limit=round(tail, 6), **options)
+        results.append((rank, row))
+    return [row for _, row in sorted(results, key=lambda item: item[0])]
