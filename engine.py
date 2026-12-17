@@ -12,6 +12,13 @@ def evaluate(data):
     budget, limit = data["budget"], data["loss_limit"]
     if not (1 <= len(scenarios) <= 8 and len(controls) <= 8 and valid(budget, 1e12) and valid(limit, 1e12)):
         raise ValueError("Use 1–8 scenarios and up to 8 controls with nonnegative amounts")
+    names = set()
+    for control in controls:
+        name = control["name"]
+        if (not isinstance(name, str) or not name.strip() or name != name.strip()
+                or " + " in name or name.casefold() in names or name.casefold() == "baseline"):
+            raise ValueError("Control names must produce distinct portfolio labels")
+        names.add(name.casefold())
     for row in scenarios:
         if not valid(row["probability"], 1) or not valid(row["loss"], 1e12):
             raise ValueError("Invalid scenario")

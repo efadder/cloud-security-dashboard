@@ -45,3 +45,16 @@ class Decisions(unittest.TestCase):
                        {"effectiveness_pct": 101}, {"effectiveness_pct": -1}):
             with self.assertRaises(ValueError):
                 evaluate(example() | change)
+
+    def test_no_ambiguous_option_names(self):
+        for name in ("Baseline", "access reviews", "A + B", ""):
+            d = example()
+            d["controls"][1]["name"] = name
+            with self.assertRaises(ValueError):
+                evaluate(d)
+
+    def test_tail_limit_is_strict(self):
+        d = example()
+        d["scenarios"] = [{"name": "outage", "probability": 1, "loss": 300000}]
+        d["controls"] = []
+        self.assertEqual(evaluate(d)[0]["metrics"]["probability_over_limit"], 0)

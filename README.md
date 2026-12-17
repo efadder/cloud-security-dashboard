@@ -6,6 +6,43 @@
 
 Compare all eight portfolios across three fictional business events. The Python model enumerates joint outcomes exactly under its assumptions. The interactive simulator lets a reviewer change the budget, loss threshold and estimated control effectiveness. The default case lowers expected total cost from USD 212,000 to USD 179,000 including investment.
 
+[Guia em português](GUIA.md) · [Before](examples/input.json) · [Retest](examples/retest.json) · [Measurement code](impact.py)
+
+## Impact and retest
+
+Reducing the budget cap from USD 90,000 to USD 65,000 changes the lowest-cost feasible choice. Modeled spend falls by USD 40,000 while expected annual total increases by USD 12,800. These are hypothetical outcomes.
+
+| Measure | Before | Retest |
+|---|---|---|
+| First feasible option by objective | Access reviews + Recovery drills | Access reviews |
+| Annual control spend (USD) | 90000 | 50000 |
+| Expected annual total (USD) | 179000.0 | 191800.0 |
+| Probability above loss limit | 15.67% | 29.73% |
+
+**Decision rule.** Compare spending, expected annual cost and the chance of exceeding the same loss limit. Revisit the event assumptions before choosing a portfolio.
+
+Run the following from the repository root with Python 3.11 or later. The core demo uses the standard library and synthetic inputs. No sign-in or package installation is needed.
+
+```sh
+python run.py --check
+python retest.py
+python -m unittest discover -v
+```
+
+Open `local/retest/index.html` to inspect the differences, owners and next actions. The accompanying `comparison.json` contains both input hashes, the measures, the changed records and the complete second evaluation. Hold and review outcomes can be expected in a successful test.
+
+### Repeat with your own scenario
+
+Use the same time horizon and currency. Each control needs one reduction in [0, 1] for every scenario in order. Distinct control names identify portfolios. Keep the objective fixed when isolating a budget change.
+
+Copy both samples to a private working directory. Retain the same identifiers and scope, change one assumption and run the command below from this repository. The paths are examples for files in the ignored `local/` directory.
+
+```sh
+python retest.py --before local/before.json --after local/after.json --out local/review
+```
+
+The retest requires identical loss scenarios, controls and loss limit. Rows match by exact decision subject. A renamed or missing subject requires reconciliation. A changed status alone cannot establish remediation. The command exits 0 after generating a comparison or 2 on an input or execution error. Only consume output from a successful run. Files are replaced individually, so an interrupted run may leave different generations in the folder.
+
 ## Decision experiment
 
 **Which investment changes when the objective changes?** With a USD 65,000 budget, the lowest expected cost and the lowest chance of losses above USD 300,000 lead to different choices. The second option costs USD 4,800 more in expectation. At half the assumed effectiveness, the baseline wins on cost.
@@ -19,14 +56,10 @@ Compare all eight portfolios across three fictional business events. The Python 
 
 Run [experiment.py](experiment.py) to reproduce the table using only the included sample. The [contract tests](test_contract.py) compare its output with this page.
 
-## Try it offline
-
-Download or clone this repository. From the repository root, run the following with Python 3.11+ using only the standard library. The sample is fictional. No credentials or cloud account are needed.
+## Inspect a single run
 
 ```sh
-python run.py --check
 python experiment.py
-python -m unittest discover -v
 python run.py
 ```
 
@@ -55,7 +88,7 @@ Set objective to total or tail and effectiveness_pct to a number from 0 through 
 
 Hypothetical USD inputs only. Each event can occur once per year and events are independent. Controls multiply the remaining probabilities. Tail risk excludes investment and uses a strict greater-than threshold. Hold means over budget, review means more expensive than baseline. Clear means feasible under this cost rule, not approved. This is a teaching model, not a forecast or financial recommendation. The CLI limits both lists to eight entries.
 
-Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
+The input limit is 16 MiB per JSON file. Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
 
 `--require-clear` returns 1 if any decision needs review or a hold. Invalid input, a reference mismatch or an I/O error returns 2. A clear decision applies only to the named check. This repository ships no scheduled jobs.
 

@@ -1,0 +1,50 @@
+{
+  "budget": 65000,
+  "loss_limit": 300000,
+  "scenarios": [
+    {
+      "name": "Data exposure",
+      "probability": 0.18,
+      "loss": 600000
+    },
+    {
+      "name": "Service outage",
+      "probability": 0.25,
+      "loss": 320000
+    },
+    {
+      "name": "Reporting delay",
+      "probability": 0.4,
+      "loss": 60000
+    }
+  ],
+  "controls": [
+    {
+      "name": "Access reviews",
+      "cost": 50000,
+      "reductions": [
+        0.65,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Recovery drills",
+      "cost": 40000,
+      "reductions": [
+        0,
+        0.6,
+        0.2
+      ]
+    },
+    {
+      "name": "Quality checks",
+      "cost": 21000,
+      "reductions": [
+        0.1,
+        0.1,
+        0.5
+      ]
+    }
+  ]
+}
